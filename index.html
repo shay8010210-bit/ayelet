@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="איילת 🌸">
+<meta name="theme-color" content="#b86b8b">
+<title>המעקב של איילת 🌸</title>
+<style>
+  :root{
+    --rose:#b86b8b; --rose-dark:#9a4f70; --rose-light:#f6e3ec;
+    --lav:#8e7cc3; --lav-light:#efeaf9;
+    --ink:#3d2b36; --muted:#8a6d7c;
+    --bg:#fdf7fa; --card:#ffffff; --ok:#3e9b6e; --warn:#c77b2c;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system, "Segoe UI", Roboto, "Heebo", "Assistant", Arial, sans-serif;
+    font-size:17px; line-height:1.55;
+    padding-bottom:60px;
+  }
+  header{
+    background:linear-gradient(135deg,#b86b8b,#8e7cc3);
+    color:#fff; text-align:center; padding:34px 16px 26px;
+    border-radius:0 0 28px 28px;
+  }
+  header h1{margin:0; font-size:26px; font-weight:800; letter-spacing:.3px;}
+  header .compliment{
+    margin-top:10px; font-size:15.5px; opacity:.95;
+    background:rgba(255,255,255,.16); display:inline-block;
+    padding:7px 16px; border-radius:999px;
+  }
+  main{max-width:520px; margin:0 auto; padding:14px;}
+  .card{
+    background:var(--card); border-radius:var(--radius);
+    padding:18px 16px; margin-top:14px;
+    box-shadow:0 2px 10px rgba(120,60,90,.08);
+  }
+  .card h2{
+    margin:0 0 12px; font-size:18px; color:var(--rose-dark);
+    display:flex; align-items:center; gap:8px;
+  }
+  .status{
+    border:2px solid var(--rose-light);
+    background:linear-gradient(180deg,#fff,#fdf3f8);
+  }
+  .status .big{font-size:19px; font-weight:700;}
+  .status .sub{color:var(--muted); font-size:15px; margin-top:6px;}
+  .field{margin-top:12px;}
+  .field label{display:block; font-weight:600; font-size:15px; margin-bottom:5px;}
+  .row{display:flex; gap:8px; align-items:center;}
+  input[type=date], select, input[type=number]{
+    flex:1; width:100%; padding:11px 12px; font-size:16px;
+    border:1.5px solid #e6cfdb; border-radius:12px; background:#fff;
+    color:var(--ink); font-family:inherit;
+  }
+  .btn-today{
+    padding:11px 14px; border:none; border-radius:12px; font-size:15px;
+    background:var(--rose-light); color:var(--rose-dark); font-weight:700; cursor:pointer;
+    white-space:nowrap; font-family:inherit;
+  }
+  .btn{
+    display:block; width:100%; margin-top:14px; padding:14px;
+    border:none; border-radius:14px; font-size:17px; font-weight:700;
+    background:var(--rose); color:#fff; cursor:pointer; font-family:inherit;
+  }
+  .btn.secondary{background:var(--lav-light); color:var(--lav);}
+  .btn.danger{background:#fbe9e9; color:#b04a4a;}
+  .timeline{list-style:none; margin:0; padding:0;}
+  .timeline li{
+    display:flex; gap:12px; padding:11px 0;
+    border-bottom:1px dashed #eedbe6; align-items:flex-start;
+  }
+  .timeline li:last-child{border-bottom:none;}
+  .timeline .icon{font-size:22px; line-height:1.2; width:30px; text-align:center; flex-shrink:0;}
+  .timeline .t-title{font-weight:700; font-size:16px;}
+  .timeline .t-date{color:var(--rose-dark); font-weight:700;}
+  .timeline .t-note{color:var(--muted); font-size:14px;}
+  .pill-track .t-date{color:var(--lav);}
+  .day-grid{display:flex; flex-direction:column; gap:8px;}
+  .day-row{
+    display:flex; align-items:center; gap:10px;
+    background:#fdf6fa; border:1px solid #f1dfe9; border-radius:12px; padding:9px 12px;
+  }
+  .day-row.today-row{border-color:var(--rose); background:var(--rose-light);}
+  .day-row .d-num{
+    width:34px; height:34px; border-radius:50%; background:var(--rose-light);
+    color:var(--rose-dark); font-weight:800; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .day-row.today-row .d-num{background:var(--rose); color:#fff;}
+  .day-row .d-info{flex:1; min-width:0;}
+  .day-row .d-date{font-weight:600; font-size:15px;}
+  .day-row .d-heb{color:var(--muted); font-size:13px;}
+  .checks{display:flex; gap:6px; flex-shrink:0;}
+  .chk{
+    border:1.5px solid #ddc3d2; background:#fff; border-radius:10px;
+    padding:6px 9px; font-size:13px; cursor:pointer; color:var(--muted); font-family:inherit;
+  }
+  .chk.on{background:var(--ok); border-color:var(--ok); color:#fff;}
+  details{margin-top:14px;}
+  details summary{
+    cursor:pointer; font-weight:700; color:var(--rose-dark);
+    padding:12px 14px; background:var(--card); border-radius:var(--radius);
+    box-shadow:0 2px 10px rgba(120,60,90,.08); list-style-position:inside;
+  }
+  details .card{margin-top:6px;}
+  .note{font-size:14px; color:var(--muted);}
+  .halacha li{margin-bottom:8px; font-size:15px;}
+  .disclaimer{
+    margin-top:16px; font-size:13.5px; color:var(--muted); text-align:center;
+    padding:0 10px;
+  }
+  .tag{
+    display:inline-block; background:var(--lav-light); color:var(--lav);
+    border-radius:999px; padding:2px 10px; font-size:13px; font-weight:700;
+  }
+  .sparkle{animation:pop .5s ease;}
+  @keyframes pop{0%{transform:scale(.92)} 60%{transform:scale(1.03)} 100%{transform:scale(1)}}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌸 המעקב של איילת</h1>
+  <div class="compliment" id="compliment"></div>
+</header>
+
+<main>
+
+  <!-- מה עכשיו -->
+  <div class="card status sparkle" id="statusCard">
+    <h2>💡 מה עכשיו?</h2>
+    <div class="big" id="statusMain">בואי נתחיל — סמני למטה את התאריכים 💕</div>
+    <div class="sub" id="statusSub"></div>
+  </div>
+
+  <!-- הזנת תאריכים -->
+  <div class="card">
+    <h2>📝 סימון תאריכים</h2>
+
+    <div class="field">
+      <label>💊 הגלולה האחרונה שלקחתי (סוף חפיסה)</label>
+      <div class="row">
+        <input type="date" id="pillStop">
+        <button class="btn-today" onclick="setToday('pillStop')">היום</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>🩸 קיבלתי מחזור בתאריך</label>
+      <div class="row">
+        <input type="date" id="periodStart">
+        <button class="btn-today" onclick="setToday('periodStart')">היום</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>✅ הדימום נגמר בתאריך</label>
+      <div class="row">
+        <input type="date" id="periodEnd">
+        <button class="btn-today" onclick="setToday('periodEnd')">היום</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>🤍 עשיתי הפסק טהרה בפועל בתאריך <span class="note">(לא חובה — רק אם שונה מהמתוכנן)</span></label>
+      <div class="row">
+        <input type="date" id="hefsekActual">
+        <button class="btn-today" onclick="setToday('hefsekActual')">היום</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- התאריכים החשובים -->
+  <div class="card" id="timelineCard">
+    <h2>🗓️ התאריכים החשובים שלך</h2>
+    <ul class="timeline" id="timeline">
+      <li><span class="note">סמני תאריכים למעלה והכל יחושב אוטומטית ✨</span></li>
+    </ul>
+  </div>
+
+  <!-- שבעה נקיים -->
+  <div class="card hidden" id="nekiimCard">
+    <h2>🤍 שבעה נקיים <span class="tag" id="nekiimProgress"></span></h2>
+    <div class="note" style="margin-bottom:10px;">בדיקה אחת בבוקר ואחת לפני השקיעה. סמני ✓ אחרי כל בדיקה:</div>
+    <div class="day-grid" id="dayGrid"></div>
+  </div>
+
+  <div class="card">
+    <button class="btn" onclick="exportICS()">📅 הוסיפי את התאריכים ליומן של הטלפון</button>
+    <button class="btn danger" onclick="newCycle()">🔄 התחלת מעקב חדש (מנקה את הסימונים)</button>
+  </div>
+
+  <!-- הגדרות -->
+  <details>
+    <summary>⚙️ הגדרות</summary>
+    <div class="card">
+      <div class="field">
+        <label>מנהג ההמתנה מתחילת הווסת</label>
+        <select id="minDays" onchange="saveAndRender()">
+          <option value="5">אשכנזי — 5 ימים (מנהג הרמ"א)</option>
+          <option value="4">ספרדי — 4 ימים (מנהג השו"ע)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ימי הפסקה בין חפיסות גלולות</label>
+        <div class="row">
+          <input type="number" id="breakDays" min="0" max="14" value="7" onchange="saveAndRender()">
+        </div>
+        <div class="note">ברוב הגלולות (21 כדורים) ההפסקה היא 7 ימים ומתחילים חפיסה חדשה ביום השמיני.</div>
+      </div>
+    </div>
+  </details>
+
+  <!-- תזכורת הלכתית -->
+  <details>
+    <summary>📖 תזכורת הלכתית קצרה</summary>
+    <div class="card">
+      <ul class="halacha">
+        <li><b>הפסק טהרה</b> עושים ביום שבו פסק הדימום, אבל לא לפני שעברו מינימום הימים מתחילת הווסת (יום קבלת המחזור נחשב יום 1). חייב להיות <b>לפני השקיעה</b>.</li>
+        <li>מומלץ להניח <b>מוך דחוק</b> בין השמשות אחרי ההפסק (לפי המנהג).</li>
+        <li><b>שבעה נקיים</b> מתחילים למחרת ההפסק. לכתחילה בודקים פעמיים ביום — בוקר ולפני שקיעה. בדיעבד, חובה לפחות בדיקה ביום הראשון וביום השביעי.</li>
+        <li><b>טבילה</b> בלילה שאחרי היום השביעי, אחרי צאת הכוכבים.</li>
+        <li>אם ראית דם או כתם משמעותי באמצע השבעה נקיים — עושים הפסק טהרה חדש ומתחילים לספור מחדש (וכדאי לשאול רב, לא כל כתם פוסל!).</li>
+        <li>אצל נשים שלוקחות גלולות שכיחים כתמים — <b>הרבה פעמים הם לא אוסרים</b>. שווה תמיד לשאול רב או יועצת הלכה לפני שמחמירים.</li>
+        <li>טבילה בליל שבת או במוצאי שבת — מתאמים מראש עם הבלנית.</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- איך מתקינים -->
+  <details>
+    <summary>📲 איך שומרים אותי כאפליקציה בטלפון</summary>
+    <div class="card">
+      <p><b>אייפון:</b> פותחים את הדף בספארי ← לוחצים על כפתור השיתוף (הריבוע עם החץ) ← "הוסף למסך הבית".</p>
+      <p><b>אנדרואיד:</b> פותחים בכרום ← תפריט שלוש הנקודות ← "הוספה למסך הבית".</p>
+      <p class="note">הכל נשמר בטלפון שלך בלבד — אף אחד אחר לא רואה את הנתונים. 🔒</p>
+    </div>
+  </details>
+
+  <div class="disclaimer">
+    האפליקציה הזו היא עזר לזיכרון בלבד ואינה פוסקת הלכה.<br>
+    בכל שאלה — רב או יועצת הלכה. 💜<br>
+    נבנתה באהבה בשביל איילת, על ידי בעלך שחושב עלייך. 😉
+  </div>
+
+</main>
+
+<script>
+"use strict";
+
+/* ---------- תשתית ---------- */
+const KEY = "ayelet-tracker-v1";
+const $ = id => document.getElementById(id);
+const DATE_FIELDS = ["pillStop","periodStart","periodEnd","hefsekActual"];
+
+const COMPLIMENTS = [
+  "איילת, את אישה מדהימה 💜",
+  "איזה מזל שיש אותך, איילת 🌷",
+  "איילת היקרה — את עושה הכל בחן ובשלמות ✨",
+  "אשת חיל מי ימצא? מצאנו — איילת 💎",
+  "איילת, החיוך שלך מאיר את הבית 🌞",
+  "כמה כוח יש בך, איילת. מעריצים אותך 💪",
+  "איילת — יפה בחוץ ועוד יותר יפה בפנים 🌸",
+  "הבית שלנו מבורך בזכותך, איילת 🏡",
+  "איילת, את עטרת בעלך — והוא יודע את זה 👑",
+  "כל יום איתך הוא מתנה, איילת 🎁",
+];
+
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; }
+}
+function saveState(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+let state = loadState();
+
+/* תאריכים: שומרים כ-YYYY-MM-DD, מפענחים בצהריים כדי להימנע מבעיות אזור זמן */
+function parseD(s){
+  if(!s) return null;
+  const [y,m,d] = s.split("-").map(Number);
+  return new Date(y, m-1, d, 12, 0, 0);
+}
+function fmtKey(d){
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function today(){ const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12); }
+function sameDay(a,b){ return a && b && fmtKey(a)===fmtKey(b); }
+
+const fmtFull = new Intl.DateTimeFormat("he-IL", {weekday:"long", day:"numeric", month:"long"});
+const fmtShort = new Intl.DateTimeFormat("he-IL", {day:"numeric", month:"numeric"});
+let fmtHeb;
+try{ fmtHeb = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {day:"numeric", month:"long"}); }catch(e){ fmtHeb = null; }
+
+function nice(d){ return fmtFull.format(d) + (fmtHeb ? " (" + fmtHeb.format(d) + ")" : ""); }
+function hebOnly(d){ return fmtHeb ? fmtHeb.format(d) : ""; }
+
+/* ---------- חישוב ---------- */
+function compute(){
+  const minDays  = Number($("minDays").value) || 5;
+  const breakDays = Number($("breakDays").value);
+  const brk = isNaN(breakDays) ? 7 : breakDays;
+
+  const pillStop    = parseD(state.pillStop);
+  const periodStart = parseD(state.periodStart);
+  const periodEnd   = parseD(state.periodEnd);
+  const hefsekOver  = parseD(state.hefsekActual);
+
+  const out = {};
+
+  if(pillStop) out.nextPill = addDays(pillStop, brk + 1); // יום ראשון של חפיסה חדשה
+
+  if(periodStart){
+    out.earliestHefsek = addDays(periodStart, minDays - 1); // יום המחזור = יום 1
+    if(periodEnd){
+      out.plannedHefsek = periodEnd > out.earliestHefsek ? periodEnd : out.earliestHefsek;
+    }
+  }
+  out.hefsek = hefsekOver || out.plannedHefsek || null;
+
+  if(out.hefsek){
+    out.nekiim = [];
+    for(let i=1; i<=7; i++) out.nekiim.push(addDays(out.hefsek, i));
+    out.mikveh = addDays(out.hefsek, 7); // טבילה בערב של היום השביעי, אחרי צאת הכוכבים
+  }
+  return out;
+}
+
+/* ---------- תצוגה ---------- */
+function render(){
+  const c = compute();
+  const t = today();
+
+  /* מחמאה יומית */
+  const dayIdx = Math.floor(t.getTime() / 86400000);
+  $("compliment").textContent = COMPLIMENTS[dayIdx % COMPLIMENTS.length];
+
+  /* ציר תאריכים */
+  const tl = $("timeline");
+  tl.innerHTML = "";
+  const items = [];
+
+  if(c.nextPill){
+    items.push({icon:"💊", cls:"pill-track", title:"מתחילים חפיסת גלולות חדשה",
+      date:c.nextPill, note:"באותה שעה שאת רגילה. גם אם עדיין יש דימום — את הגלולות ממשיכים כרגיל."});
+  }
+  if(c.earliestHefsek && !c.hefsek){
+    items.push({icon:"🤍", title:"הפסק טהרה — הכי מוקדם", date:c.earliestHefsek,
+      note:"בתנאי שהדימום נגמר. לפני השקיעה! כשנגמר הדימום סמני למעלה ואחשב במדויק."});
+  }
+  if(c.hefsek){
+    items.push({icon:"🤍", title:"הפסק טהרה", date:c.hefsek,
+      note:"לפני השקיעה. מומלץ גם מוך דחוק בין השמשות."});
+  }
+  if(c.nekiim){
+    items.push({icon:"🗓️", title:"מתחילים שבעה נקיים", date:c.nekiim[0],
+      note:"בדיקה בבוקר ובדיקה לפני שקיעה, כל יום."});
+  }
+  if(c.mikveh){
+    let mNote = "אחרי צאת הכוכבים. את הולכת להיות זוהרת 🌟";
+    const wd = c.mikveh.getDay();
+    if(wd === 5) mNote += " — ליל שבת: לתאם מראש עם הבלנית.";
+    if(wd === 6) mNote += " — מוצאי שבת: הטבילה אחרי צאת השבת.";
+    items.push({icon:"💦", title:"ליל טבילה", date:c.mikveh, note:mNote, evening:true});
+  }
+
+  if(items.length === 0){
+    tl.innerHTML = '<li><span class="note">סמני תאריכים למעלה והכל יחושב אוטומטית ✨</span></li>';
+  }else{
+    items.sort((a,b)=>a.date-b.date);
+    for(const it of items){
+      const li = document.createElement("li");
+      if(it.cls) li.className = it.cls;
+      li.innerHTML =
+        '<div class="icon">'+it.icon+'</div>'+
+        '<div><div class="t-title">'+it.title+'</div>'+
+        '<div class="t-date">'+(it.evening ? "בערב של " : "")+nice(it.date)+'</div>'+
+        '<div class="t-note">'+it.note+'</div></div>';
+      tl.appendChild(li);
+    }
+  }
+
+  /* שבעה נקיים */
+  if(c.nekiim){
+    $("nekiimCard").classList.remove("hidden");
+    const grid = $("dayGrid");
+    grid.innerHTML = "";
+    let done = 0;
+    c.nekiim.forEach((d, i) => {
+      const k = fmtKey(d);
+      const am = state["bd-"+k+"-am"], pm = state["bd-"+k+"-pm"];
+      if(am && pm) done++;
+      const row = document.createElement("div");
+      row.className = "day-row" + (sameDay(d,t) ? " today-row" : "");
+      row.innerHTML =
+        '<div class="d-num">'+(i+1)+'</div>'+
+        '<div class="d-info"><div class="d-date">'+fmtFull.format(d)+'</div>'+
+        '<div class="d-heb">'+hebOnly(d)+'</div></div>'+
+        '<div class="checks">'+
+          '<button class="chk'+(am?" on":"")+'" onclick="toggleBd(\''+k+'\',\'am\')">בוקר '+(am?"✓":"")+'</button>'+
+          '<button class="chk'+(pm?" on":"")+'" onclick="toggleBd(\''+k+'\',\'pm\')">ערב '+(pm?"✓":"")+'</button>'+
+        '</div>';
+      grid.appendChild(row);
+    });
+    $("nekiimProgress").textContent = done + "/7 ימים";
+  }else{
+    $("nekiimCard").classList.add("hidden");
+  }
+
+  renderStatus(c, t);
+}
+
+function renderStatus(c, t){
+  let main = "בואי נתחיל — סמני למטה את התאריכים 💕";
+  let sub = "";
+
+  if(c.mikveh && t > c.mikveh){
+    main = "טהורה! 🎉 שיהיה במזל ובאהבה";
+    sub = "כשיתחיל מחזור חדש — לחצי על \"התחלת מעקב חדש\" למטה וסמני מחדש.";
+  }else if(c.mikveh && sameDay(t, c.mikveh)){
+    main = "הלילה ליל טבילה! 💦🌟";
+    sub = "אחרי צאת הכוכבים. " + (c.nextPill && sameDay(t,c.nextPill) ? "ואל תשכחי גלולה היום! " : "") + "את מהממת, איילת.";
+  }else if(c.nekiim && t >= c.nekiim[0] && t <= c.nekiim[6]){
+    const dayNum = Math.round((t - c.nekiim[0]) / 86400000) + 1;
+    main = "את ביום " + dayNum + " מתוך 7 נקיים 🤍";
+    sub = "בדיקה בבוקר ובדיקה לפני השקיעה. טבילה בערב של " + fmtFull.format(c.mikveh) + ".";
+  }else if(c.hefsek && sameDay(t, c.hefsek)){
+    main = "היום הפסק טהרה! 🤍";
+    sub = "לפני השקיעה. מחר מתחילים לספור שבעה נקיים.";
+  }else if(c.hefsek && t < c.hefsek){
+    main = "הפסק טהרה בקרוב: " + fmtFull.format(c.hefsek);
+    sub = "לפני השקיעה של אותו יום.";
+  }else if(c.earliestHefsek && !c.hefsek){
+    if(t < c.earliestHefsek){
+      main = "ימי המחזור 🩸";
+      sub = "הפסק טהרה אפשרי הכי מוקדם ב" + fmtFull.format(c.earliestHefsek) + " (אם הדימום ייגמר). כשנגמר — סמני למעלה.";
+    }else{
+      main = "אם הדימום נגמר — אפשר הפסק טהרה היום, לפני השקיעה 🤍";
+      sub = "סמני למעלה את תאריך סיום הדימום ואעדכן הכל.";
+    }
+  }else if(c.nextPill){
+    if(sameDay(t, c.nextPill)){
+      main = "היום מתחילים חפיסת גלולות חדשה! 💊";
+      sub = "באותה שעה קבועה. כשיגיע המחזור — סמני למעלה.";
+    }else if(t < c.nextPill){
+      main = "בהפסקת גלולות 💊";
+      sub = "חפיסה חדשה ב" + fmtFull.format(c.nextPill) + ". כשיגיע המחזור — סמני למעלה.";
+    }else{
+      main = "ממשיכים גלולות כרגיל 💊";
+      sub = "כשתסיימי חפיסה — עדכני את תאריך הגלולה האחרונה.";
+    }
+  }
+
+  $("statusMain").textContent = main;
+  $("statusSub").textContent = sub;
+  const card = $("statusCard");
+  card.classList.remove("sparkle"); void card.offsetWidth; card.classList.add("sparkle");
+}
+
+/* ---------- פעולות ---------- */
+function setToday(id){
+  $(id).value = fmtKey(today());
+  saveAndRender();
+}
+function toggleBd(dateKey, slot){
+  const k = "bd-"+dateKey+"-"+slot;
+  state[k] = !state[k];
+  saveState(state);
+  render();
+}
+function saveAndRender(){
+  for(const f of DATE_FIELDS) state[f] = $(f).value || "";
+  state.minDays = $("minDays").value;
+  state.breakDays = $("breakDays").value;
+  saveState(state);
+  render();
+}
+function newCycle(){
+  if(!confirm("להתחיל מעקב חדש? הסימונים של המחזור הנוכחי יימחקו (ההגדרות יישמרו).")) return;
+  const keep = {minDays: state.minDays, breakDays: state.breakDays};
+  state = keep;
+  saveState(state);
+  for(const f of DATE_FIELDS) $(f).value = "";
+  render();
+}
+
+/* ---------- ייצוא ליומן ---------- */
+function icsDate(d){ return fmtKey(d).replace(/-/g,""); }
+function exportICS(){
+  const c = compute();
+  const ev = [];
+  function add(title, d, desc){
+    ev.push(
+      "BEGIN:VEVENT",
+      "UID:" + icsDate(d) + "-" + ev.length + "@ayelet-tracker",
+      "DTSTART;VALUE=DATE:" + icsDate(d),
+      "DTEND;VALUE=DATE:" + icsDate(addDays(d,1)),
+      "SUMMARY:" + title,
+      "DESCRIPTION:" + desc,
+      "BEGIN:VALARM","TRIGGER:PT9H","ACTION:DISPLAY","DESCRIPTION:"+title,"END:VALARM",
+      "END:VEVENT"
+    );
+  }
+  if(c.nextPill) add("💊 חפיסת גלולות חדשה — איילת", c.nextPill, "להתחיל חפיסה חדשה בשעה הקבועה");
+  if(c.hefsek)   add("🤍 הפסק טהרה — לפני השקיעה!", c.hefsek, "הפסק טהרה לפני שקיעה + מוך דחוק");
+  if(c.nekiim)   add("🗓️ יום ראשון של שבעה נקיים", c.nekiim[0], "בדיקות בוקר וערב כל יום");
+  if(c.mikveh)   add("💦 ליל טבילה 🌟", c.mikveh, "טבילה אחרי צאת הכוכבים — לתאם עם הבלנית");
+  if(ev.length === 0){ alert("קודם סמני תאריכים, ואז אכין לך את היומן 💕"); return; }
+
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AyeletTracker//HE",...ev,"END:VCALENDAR"].join("\r\n");
+  const blob = new Blob([ics], {type:"text/calendar;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ayelet-dates.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- אתחול ---------- */
+(function init(){
+  for(const f of DATE_FIELDS){
+    if(state[f]) $(f).value = state[f];
+    $(f).addEventListener("change", saveAndRender);
+  }
+  if(state.minDays) $("minDays").value = state.minDays;
+  if(state.breakDays) $("breakDays").value = state.breakDays;
+  render();
+})();
+</script>
+</body>
+</html>
