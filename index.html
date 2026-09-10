@@ -195,6 +195,7 @@
 
   <div class="card">
     <button class="btn" onclick="exportICS()">📅 הוסיפי את התאריכים ליומן של הטלפון</button>
+    <button class="btn secondary" onclick="shareState()">📲 העברה לטלפון אחר (קישור עם כל הסימונים)</button>
     <button class="btn danger" onclick="newCycle()">🔄 התחלת מעקב חדש (מנקה את הסימונים)</button>
   </div>
 
@@ -239,8 +240,10 @@
   <details>
     <summary>📲 איך שומרים אותי כאפליקציה בטלפון</summary>
     <div class="card">
+      <p><b>הכתובת:</b> <a href="https://shay8010210-bit.github.io/ayelet/" dir="ltr">shay8010210-bit.github.io/ayelet</a></p>
       <p><b>אייפון:</b> פותחים את הדף בספארי ← לוחצים על כפתור השיתוף (הריבוע עם החץ) ← "הוסף למסך הבית".</p>
       <p><b>אנדרואיד:</b> פותחים בכרום ← תפריט שלוש הנקודות ← "הוספה למסך הבית".</p>
+      <p><b>מעבר לטלפון אחר:</b> לוחצים על "📲 העברה לטלפון אחר", שולחים את הקישור (למשל בוואטסאפ) ופותחים אותו בטלפון החדש — כל הסימונים עוברים איתו.</p>
       <p class="note">הכל נשמר בטלפון שלך בלבד — אף אחד אחר לא רואה את הנתונים. 🔒</p>
     </div>
   </details>
@@ -522,8 +525,57 @@ function exportICS(){
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* ---------- העברה לטלפון אחר ---------- */
+function encodeState(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeState(str){
+  let b64 = str.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+  const obj = JSON.parse(new TextDecoder().decode(bytes));
+  if(!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("bad");
+  return obj;
+}
+function hasData(s){ return DATE_FIELDS.some(f => s[f]) || Object.keys(s).some(k => k.startsWith("bd-")); }
+
+async function shareState(){
+  if(!hasData(state)){ alert("אין עדיין סימונים להעביר — סמני תאריכים קודם 💕"); return; }
+  const url = location.origin + location.pathname + "#s=" + encodeState(state);
+  const text = "המעקב של איילת 🌸 — פתחי את הקישור בטלפון שלך והכל יעבור אוטומטית:";
+  if(navigator.share){
+    try{ await navigator.share({title:"המעקב של איילת 🌸", text, url}); return; }
+    catch(e){ if(e && e.name === "AbortError") return; }
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    alert("הקישור הועתק! שלחי אותו לטלפון השני ופתחי אותו שם 📲");
+  }catch(e){
+    prompt("העתיקי את הקישור ושלחי לטלפון השני:", url);
+  }
+}
+
+function importFromLink(){
+  const m = /[#&]s=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if(!m) return false;
+  let incoming;
+  try{ incoming = decodeState(m[1]); }
+  catch(e){ alert("הקישור פגום — נסי לשלוח אותו שוב מהטלפון הראשון."); history.replaceState(null,"",location.pathname); return false; }
+  if(hasData(state) && !confirm("נמצאו סימונים בקישור. להחליף את הסימונים שכבר יש כאן?")){
+    history.replaceState(null,"",location.pathname); return false;
+  }
+  state = incoming;
+  saveState(state);
+  history.replaceState(null,"",location.pathname);
+  return true;
+}
+
 /* ---------- אתחול ---------- */
 (function init(){
+  const imported = importFromLink();
   for(const f of DATE_FIELDS){
     if(state[f]) $(f).value = state[f];
     $(f).addEventListener("change", saveAndRender);
@@ -531,6 +583,7 @@ function exportICS(){
   if(state.minDays) $("minDays").value = state.minDays;
   if(state.breakDays) $("breakDays").value = state.breakDays;
   render();
+  if(imported) setTimeout(() => alert("הסימונים עברו בהצלחה! 🌸 עכשיו אפשר להוסיף אותי למסך הבית."), 100);
 })();
 </script>
 </body>
